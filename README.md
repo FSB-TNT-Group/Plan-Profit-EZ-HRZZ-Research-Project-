@@ -12,9 +12,9 @@ Status: research prototype, first project year (results R3 database, R4 web appl
 |---|---|
 | `app/backend/` | Flask API. `db.py` reads inputs from PostgreSQL, `simulation.py` runs the annual energy balance, `app.py` serves the API. |
 | `app/frontend/` | React + Vite user interface (Croatian and English). |
-| `datasets/` | Measured and simulated data. Empty for now (see [Data](#data)). |
+| `datasets/` | Data of the 2 database tables (2025), one SQL file with INSERT statements per table, see [Data](#data). |
 | `models/` | Mathematical and ML models. Empty for now; LSTM forecasting is planned for the second project year. The energy balance model used by the app is `app/backend/simulation.py`. |
-| `scripts/database/` | `schema.sql` creates the 4 tables and 2 views of database `plan_profit_ez`; `check_database.sql` counts tables, views and rows. |
+| `scripts/database/` | `schema.sql` creates the 2 tables of database `plan_profit_ez` used by the web app; `check_database.sql` counts tables and rows. |
 | `scripts/data_import/` | How the original source files were turned into database rows (provenance; the source files are not in this repository). |
 | `results/` | Simulation results. Empty for now. |
 | `docs/` | [`database.md`](docs/database.md): every table, view and the time conventions. |
@@ -25,7 +25,12 @@ Requirements: PostgreSQL (tested with 16 and 18), Python 3.10+, Node.js 22 LTS. 
 
 ### 1. Database
 
-Create an empty database `plan_profit_ez` and run `scripts/database/schema.sql` in it (pgAdmin: Query Tool, open the file, press F5; or `psql -U postgres -d plan_profit_ez -f scripts/database/schema.sql`). Then load the data and check with `scripts/database/check_database.sql`: 4 tables, 2 views, 35,040 rows per 15-min table and 8,760 per hourly table.
+1. In pgAdmin create an empty database `plan_profit_ez` (right click Databases, Create, Database).
+2. Open Query Tool on it, open `scripts/database/schema.sql`, do not select anything, press F5. Expected: no errors, last message `COMMIT`.
+3. In the same way run the two data files from `datasets/`, one at a time, each with F5 once: `pv_ninja_sibenik_2025_15min.sql` and `demand_final_sibenik_2025_15min.sql`. Expected: `INSERT 0 35040` for each. A file run twice by mistake gives `INSERT 0 0`; nothing is duplicated.
+4. Run `scripts/database/check_database.sql`: 2 tables, 35,040 rows each.
+
+Without pgAdmin the same files run with psql, for example `psql -U postgres -d plan_profit_ez -f datasets/pv_ninja_sibenik_2025_15min.sql`.
 
 ### 2. Database connection (once)
 
@@ -72,14 +77,12 @@ Time base of the app is fixed CET (UTC+1, no daylight saving time), 2025-01-01 0
 
 ## Data
 
-The data files are not in this repository yet; reuse terms of some sources are still being clarified. Tables in the database:
+Folder `datasets/` holds one SQL file per table (named after the table) with the complete 2025 data as INSERT statements, exported from the database on 2026-11-30 without rounding. `ts` carries its UTC offset (for example `2025-07-01 12:00:00+02`). Loading is described in [Installation](#1-database).
 
-| Table | Content | Source | License |
+| File / table | Content | Source | License |
 |---|---|---|---|
-| `pv_ninja_sibenik_2025_1h` | PV generation 1.88 kWp, irradiation, temperature (1 h); relative humidity | [Renewables.ninja](https://www.renewables.ninja/) (MERRA-2); [Open-Meteo](https://open-meteo.com/) | CC BY-NC 4.0 (Ninja), CC BY 4.0 (Open-Meteo) |
-| `pv_ninja_sibenik_2025_15min` | Same, interpolated to 15 min | derived | as above |
-| `nko_profil_2025` | HEP ODS standard load profiles 2025 (household, business), 15 min, W, normalised to 1000 kWh/year | HEP ODS, `NKO_KSK2025.xlsx` | terms of reuse not confirmed |
-| `demand_final_sibenik_2025_15min` | Optimised demand profile FINAL, 15 min | project team | method not documented yet |
+| `pv_ninja_sibenik_2025_15min` | PV generation 1.88 kWp, irradiation, temperature, relative humidity, 15 min (interpolated from hourly data) | [Renewables.ninja](https://www.renewables.ninja/) (MERRA-2); [Open-Meteo](https://open-meteo.com/) | CC BY-NC 4.0 (Ninja), CC BY 4.0 (Open-Meteo) |
+| `demand_final_sibenik_2025_15min` | Optimised demand profile FINAL, 15 min | project team | as this repository; optimisation method not documented yet |
 
 - Renewables.ninja: non-commercial use only (CC BY-NC 4.0). Pfenninger, S. and Staffell, I. (2016), Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data, Energy 114, 1251-1265.
 - Open-Meteo: CC BY 4.0, "Weather data by Open-Meteo.com".
