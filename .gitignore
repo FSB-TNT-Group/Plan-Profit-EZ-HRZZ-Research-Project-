@@ -1,0 +1,22 @@
+# Secrets: database password
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node / Vite
+node_modules/
+dist/
+
+# Database dumps and editors
+*.backup
+*.dump
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+# Web application backend
+-r app/backend/requirements.txt
+# scripts/data_import/uvoz_nko.py
+openpyxl>=3.1
+tzdata
