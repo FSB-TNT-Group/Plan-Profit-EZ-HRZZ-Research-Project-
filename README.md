@@ -88,10 +88,6 @@ Folder `datasets/` holds one SQL file per table (named after the table) with the
 - Open-Meteo: CC BY 4.0, "Weather data by Open-Meteo.com".
 - PV point 43.7134 N, 15.909 E, tilt 38°, azimuth 179°; humidity grid point 43.761 N, 15.906 E, 22 m.
 
-## License
-
-No license has been chosen yet. Until a `LICENSE` file is added, the code is published for viewing only and all rights remain with the authors. Data keep the licenses of their sources (see [Data](#data)).
-
 ## Acknowledgement
 
 This work was supported by the Croatian Science Foundation under the project number HRZZ-IP-2025-02-4220. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the Croatian Science Foundation.
