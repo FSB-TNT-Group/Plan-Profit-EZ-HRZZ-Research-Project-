@@ -71,10 +71,10 @@ Time base of the app is fixed CET (UTC+1, no daylight saving time), 2025-01-01 0
 
 Folder `datasets/` holds one SQL file per table (named after the table) with the complete 2025 data as INSERT statements, exported from the database on 2026-11-30 without rounding. `ts` carries its UTC offset (for example `2025-07-01 12:00:00+02`). They are loaded automatically on the first start (see [Installation](#installation)) or by hand in pgAdmin.
 
-| File / table | Content | Source | License |
-|---|---|---|---|
-| `pv_ninja_sibenik_2025_15min` | PV generation 1.88 kWp, irradiation, temperature, relative humidity, 15 min (interpolated from hourly data) | [Renewables.ninja](https://www.renewables.ninja/) (MERRA-2); [Open-Meteo](https://open-meteo.com/) | CC BY-NC 4.0 (Ninja), CC BY 4.0 (Open-Meteo) |
-| `demand_final_sibenik_2025_15min` | Optimised demand profile FINAL, 15 min | project team | as this repository; optimisation method not documented yet |
+| File / table | Content | Source |
+|---|---|---|
+| `pv_ninja_sibenik_2025_15min` | PV generation 1.88 kWp, irradiation, temperature, relative humidity, 15 min (interpolated from hourly data) | [Renewables.ninja](https://www.renewables.ninja/) (MERRA-2); [Open-Meteo](https://open-meteo.com/) |
+| `demand_final_sibenik_2025_15min` | Optimised demand profile FINAL, 15 min (optimisation method not documented yet) | project team |
 
 - Renewables.ninja: non-commercial use only (CC BY-NC 4.0). Pfenninger, S. and Staffell, I. (2016), Long-term patterns of European PV output using 30 years of validated hourly reanalysis and satellite data, Energy 114, 1251-1265.
 - Open-Meteo: CC BY 4.0, "Weather data by Open-Meteo.com".
