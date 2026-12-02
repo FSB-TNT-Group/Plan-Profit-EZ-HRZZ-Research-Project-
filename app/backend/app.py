@@ -1,10 +1,16 @@
-from flask import Flask, jsonify, request
+from pathlib import Path
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from threading import Lock
 import db
 from simulation import simulate, PV_KWP, CAPACITY
 
-app = Flask(__name__)
+# Built frontend (npm run build). Served by Flask, so users need neither Node.js nor a second terminal.
+DIST = Path(__file__).resolve().parent.parent / 'frontend' / 'dist'
+URL = 'http://127.0.0.1:5000'
+
+app = Flask(__name__, static_folder=None)
+# CORS only for development with the Vite dev server (npm run dev on port 5173).
 CORS(app, resources={r'/api/*': {'origins': ['http://localhost:5173', 'http://127.0.0.1:5173']}})
 
 _cache = {}
@@ -51,5 +57,28 @@ def info():
                    first_date=rows[0]['timestamp'][:10], last_date=rows[-1]['timestamp'][:10])
 
 
+@app.get('/')
+@app.get('/<path:path>')
+def frontend(path=''):
+    if path.startswith('api/'):
+        return jsonify(error='not_found'), 404
+    if not (DIST / 'index.html').is_file():
+        return ('Frontend build not found (app/frontend/dist). Run "npm install" and "npm run build" '
+                'in app/frontend, or use "npm run dev" for development.'), 404
+    if path and (DIST / path).is_file():
+        return send_from_directory(DIST, path)
+    return send_from_directory(DIST, 'index.html')
+
+
 if __name__ == '__main__':
+    import sys
+    import db_setup
+    db_setup.ensure_connection(force_setup='--setup' in sys.argv)
+    read_measurements()
+    print()
+    print(f'Plan-Profit-EZ is running: {URL}  (close this window or press Ctrl+C to stop)')
+    print()
+    if '--open-browser' in sys.argv:
+        import threading, webbrowser
+        threading.Timer(1.5, webbrowser.open, [URL]).start()
     app.run(port=5000, debug=False)

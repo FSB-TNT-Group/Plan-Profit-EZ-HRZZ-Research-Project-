@@ -1,13 +1,14 @@
 """Reads the simulation inputs from the PostgreSQL database plan_profit_ez.
 
-Connection settings come from backend/.env (copy .env.example to .env and fill in the password):
-PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD. psycopg reads these standard PG* variables itself.
+Connection settings come from backend/.env, which app.py writes after asking in the terminal
+(see db_setup.py): PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD. psycopg reads these PG* variables itself.
 """
 from pathlib import Path
 import psycopg
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parent / '.env')
+# override=True: values in .env win over PG* variables that may already be set in Windows.
+load_dotenv(Path(__file__).resolve().parent / '.env', override=True)
 
 PV_TABLE = 'pv_ninja_sibenik_2025_15min'
 DEMAND_TABLE = 'demand_final_sibenik_2025_15min'
