@@ -10,60 +10,52 @@ Status: research prototype, first project year (results R3 database, R4 web appl
 
 | Folder | Content |
 |---|---|
-| `app/backend/` | Flask API. `db.py` reads inputs from PostgreSQL, `simulation.py` runs the annual energy balance, `app.py` serves the API. |
-| `app/frontend/` | React + Vite user interface (Croatian and English). |
+| `RUN.bat` | Starts the application on Windows (double-click). See [Installation](#installation). |
+| `app/backend/` | Flask backend. `db_setup.py` asks for the database connection and prepares the database on the first start, `db.py` reads inputs from PostgreSQL, `simulation.py` runs the annual energy balance, `app.py` serves the API and the built user interface. |
+| `app/frontend/` | React + Vite user interface (Croatian and English). `dist/` is the built version served by Flask. |
 | `datasets/` | Data of the 2 database tables (2025), one SQL file with INSERT statements per table, see [Data](#data). |
 | `models/` | Mathematical and ML models. Empty for now; LSTM forecasting is planned for the second project year. The energy balance model used by the app is `app/backend/simulation.py`. |
 | `scripts/database/` | `schema.sql` creates the 2 tables of database `plan_profit_ez` used by the web app; `check_database.sql` counts tables and rows. |
 | `scripts/data_import/` | How the original source files were turned into database rows (provenance; the source files are not in this repository). |
 | `results/` | Simulation results. Empty for now. |
-| `docs/` | [`database.md`](docs/database.md): every table, view and the time conventions. |
+| `docs/` | [`database.md`](docs/database.md): every table and the time conventions. |
 
 ## Installation
 
-Requirements: PostgreSQL (tested with 16 and 18), Python 3.10+, Node.js 22 LTS. Commands below are for Windows PowerShell; on Linux or macOS use `python3` and `source .venv/bin/activate`.
+Windows. You need two programs, installed once:
 
-### 1. Database
+1. **PostgreSQL** (https://www.postgresql.org/download/windows/, "Download the installer"). Keep the defaults; Stack Builder and pgAdmin are not needed. During the installation you choose a **password** for user `postgres`: remember it. Keep port **5432**.
+2. **Python 3.12** (https://www.python.org/downloads/). On the first screen of the installer tick **"Add python.exe to PATH"**.
 
-1. In pgAdmin create an empty database `plan_profit_ez` (right click Databases, Create, Database).
-2. Open Query Tool on it, open `scripts/database/schema.sql`, do not select anything, press F5. Expected: no errors, last message `COMMIT`.
-3. In the same way run the two data files from `datasets/`, one at a time, each with F5 once: `pv_ninja_sibenik_2025_15min.sql` and `demand_final_sibenik_2025_15min.sql`. Expected: `INSERT 0 35040` for each. A file run twice by mistake gives `INSERT 0 0`; nothing is duplicated.
-4. Run `scripts/database/check_database.sql`: 2 tables, 35,040 rows each.
+Then:
 
-Without pgAdmin the same files run with psql, for example `psql -U postgres -d plan_profit_ez -f datasets/pv_ninja_sibenik_2025_15min.sql`.
+3. On GitHub click **Code**, **Download ZIP**, and unzip it (right click, Extract All).
+4. In the unzipped folder double-click **`RUN.bat`**. If Windows shows "Windows protected your PC", click **More info**, **Run anyway**.
+5. On the first start a black window prepares Python (about 1 minute) and asks for the database connection:
 
-### 2. Database connection (once)
+| Question | What to type |
+|---|---|
+| PostgreSQL server `[localhost]` | Enter |
+| Port `[5432]` | Enter. Type another number only if the PostgreSQL installer offered one (for example 5433). |
+| Database name `[plan_profit_ez]` | Enter: the app creates the database `plan_profit_ez` and loads the 2025 data. If you already made your own database for this app, type its **exact name**. |
+| User name `[postgres]` | Enter |
+| Password | the password **you chose when installing PostgreSQL** (visible while typing; Ctrl+V works) |
 
-```powershell
-cd app\backend
-copy .env.example .env
-notepad .env
-```
+Values in [brackets] are the usual defaults; Enter accepts them. If the database or its tables do not exist yet, the app asks before creating them and loads `scripts/database/schema.sql` and the two files in `datasets/`. It never deletes or overwrites anything. If something is wrong (wrong password, no PostgreSQL server on that port, incomplete database) it says what and asks again. When everything works it saves the settings to `app/backend/.env` (stays on your computer, never uploaded) and opens the application in the browser at **http://127.0.0.1:5000**.
 
-Write the password of user `postgres` after `PGPASSWORD=`. `.env` stays on your computer; it is listed in `.gitignore` and must never be committed.
+Next time: double-click `RUN.bat`; it starts without questions. To stop, close the black window. To change the database settings, delete `app/backend/.env` and start again.
 
-### 3. Backend (terminal 1)
+### Database by hand (optional)
 
-```powershell
-cd app\backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
-```
+Instead of letting the app create it: in pgAdmin create a database, open Query Tool **on that database**, run `scripts/database/schema.sql`, then `datasets/pv_ninja_sibenik_2025_15min.sql` and `datasets/demand_final_sibenik_2025_15min.sql` (each: open file, F5; expected `INSERT 0 35040`), and check with `scripts/database/check_database.sql` (2 tables, 35,040 rows each). Then type that database name when the app asks.
 
-Next time only the last line is needed. On the first request Flask prints `Loaded from PostgreSQL: 35040 intervals` and the annual totals. API: http://127.0.0.1:5000/api/info and, for example, http://127.0.0.1:5000/api/measurements?start=2025-01-01&end=2025-01-07. If the database is not reachable the API returns 503 and Flask prints `DATABASE ERROR: ...`.
+### Development
 
-### 4. Frontend (terminal 2)
+Without `RUN.bat` (any OS): in `app/backend` create a virtual environment, `pip install -r requirements.txt`, run `python app.py` (same questions on the first start). API: http://127.0.0.1:5000/api/info.
 
-```powershell
-cd app\frontend
-npm install
-npm run dev
-```
+The user interface source is in `app/frontend/src`. For live editing run `npm install` and `npm run dev` in `app/frontend` (Node.js 22 LTS) and open http://localhost:5173 while the backend runs. **After changing the frontend run `npm run build` and commit `app/frontend/dist`**, otherwise `RUN.bat` users get the old version.
 
-Open http://localhost:5173. Both terminals must stay open.
-
-The data import scripts need extra packages: `pip install -r requirements.txt` from the repository root.
+The data import scripts in `scripts/data_import` need `pip install -r requirements.txt` from the repository root.
 
 ## Model
 
@@ -77,7 +69,7 @@ Time base of the app is fixed CET (UTC+1, no daylight saving time), 2025-01-01 0
 
 ## Data
 
-Folder `datasets/` holds one SQL file per table (named after the table) with the complete 2025 data as INSERT statements, exported from the database on 2026-11-30 without rounding. `ts` carries its UTC offset (for example `2025-07-01 12:00:00+02`). Loading is described in [Installation](#1-database).
+Folder `datasets/` holds one SQL file per table (named after the table) with the complete 2025 data as INSERT statements, exported from the database on 2026-11-30 without rounding. `ts` carries its UTC offset (for example `2025-07-01 12:00:00+02`). They are loaded automatically on the first start (see [Installation](#installation)) or by hand in pgAdmin.
 
 | File / table | Content | Source | License |
 |---|---|---|---|
