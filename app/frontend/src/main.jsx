@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {ResponsiveContainer,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip,Legend} from 'recharts';
 import {translations} from './i18n';
 import './style.css';
-const API='http://127.0.0.1:5000/api';
+const API=import.meta.env.DEV?'http://127.0.0.1:5000/api':'/api'; // dev: Vite on 5173 calls Flask; build: served by Flask itself
 const pages=['information','overview','balance','battery','sensors','future','data'];
 const assets=import.meta.env.BASE_URL+'logos/';
 function Flag({lang}){

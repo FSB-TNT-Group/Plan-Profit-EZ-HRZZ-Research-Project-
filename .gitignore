@@ -9,9 +9,8 @@ __pycache__/
 .venv/
 venv/
 
-# Node / Vite
+# Node / Vite (app/frontend/dist is committed on purpose: the built app that Flask serves)
 node_modules/
-dist/
 
 # Database dumps and editors
 *.backup
