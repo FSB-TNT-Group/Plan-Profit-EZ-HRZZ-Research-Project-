@@ -5,12 +5,12 @@ from threading import Lock
 import db
 from simulation import simulate, PV_KWP, CAPACITY
 
-# Built frontend (npm run build). Served by Flask, so users need neither Node.js nor a second terminal.
+
 DIST = Path(__file__).resolve().parent.parent / 'frontend' / 'dist'
 URL = 'http://127.0.0.1:5000'
 
 app = Flask(__name__, static_folder=None)
-# CORS only for development with the Vite dev server (npm run dev on port 5173).
+
 CORS(app, resources={r'/api/*': {'origins': ['http://localhost:5173', 'http://127.0.0.1:5173']}})
 
 _cache = {}
@@ -18,8 +18,7 @@ _lock = Lock()
 
 
 def read_measurements():
-    """Reads PV, weather and demand from PostgreSQL once, runs the annual balance once,
-    keeps the result in memory until Flask is restarted. Response schema is the same as v0.8."""
+    
     with _lock:
         if 'rows' not in _cache:
             rows, totals, final_soc = simulate(db.load_inputs())
