@@ -1,11 +1,3 @@
-"""Builds demand_final_sibenik_2025_15min_data.sql: INSERT statements for table
-demand_final_sibenik_2025_15min.
-Source: FINAL.csv (optimised demand profile from the project assistant, delivered with the
-Plan-Profit-EZ web app v0.8, file web app/plan-profit-ez_v0_8/plan-profit-ez/backend/data/FINAL.csv).
-CSV columns: timestamp_cet (fixed UTC+1, no DST), load_kwh, load_kw (= load_kwh * 4).
-Only load_kwh is inserted; load_kw is a generated column in the database.
-Values are copied from the CSV as text, no rounding.
-Usage: python make_demand_final_sql.py <FINAL.csv> <output.sql>"""
 import csv, sys
 import datetime as dt
 
@@ -16,14 +8,14 @@ with open(source, encoding="utf-8-sig", newline="") as f:
     assert next(reader) == ["timestamp_cet", "load_kwh", "load_kw"], "unexpected header"
     rows = list(reader)
 
-assert len(rows) == 35040, len(rows)                       # 2025, 365 days x 96 quarters
+assert len(rows) == 35040, len(rows)                       
 start = dt.datetime(2025, 1, 1)
 values = []
 for i, (t, kwh, kw) in enumerate(rows):
     ts = dt.datetime.strptime(t, "%Y-%m-%d %H:%M:%S")
-    assert ts == start + dt.timedelta(minutes=15 * i), (i, t)  # no gaps, no duplicates, no DST jump
+    assert ts == start + dt.timedelta(minutes=15 * i), (i, t)  
     e, p = float(kwh), float(kw)
-    assert 0 <= e and p == e * 4, (t, kwh, kw)                 # non-negative, kW = 4 x kWh exactly
+    assert 0 <= e and p == e * 4, (t, kwh, kw)                 
     values.append(f"('{t}+01',{kwh})")
 
 with open(output, "w", encoding="utf-8", newline="\n") as out:
