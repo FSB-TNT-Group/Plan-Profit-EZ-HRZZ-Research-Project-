@@ -1,20 +1,3 @@
--- =====================================================================
--- Plan-Profit-EZ database (PostgreSQL), schema only: the 2 tables used by the web app
--- Same definitions as in database plan_profit_ez on 2026-11-30.
---
--- Creates empty tables. Data: datasets/*.sql (see README.md, Installation).
--- Tested on PostgreSQL 16 and 18.
---
--- How to run (pgAdmin): create an empty database plan_profit_ez,
--- open Query Tool on it, open this file, do NOT select anything, press F5 once.
--- Or from a terminal:  psql -U postgres -d plan_profit_ez -f schema.sql
--- Expected: the last message is COMMENT, no errors.
--- Check afterwards with check_database.sql (row counts are 0 until data is loaded).
---
--- Time convention: ts is timestamptz, start of the interval.
--- Tables are documented in docs/database.md.
--- =====================================================================
-
 SET client_encoding = 'UTF8';   -- file is UTF-8; needed for psql on Windows
 
 BEGIN;
