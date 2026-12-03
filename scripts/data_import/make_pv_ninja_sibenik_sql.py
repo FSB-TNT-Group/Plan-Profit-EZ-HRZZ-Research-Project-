@@ -1,13 +1,3 @@
-"""Builds pv_ninja_sibenik_1h_data.sql: INSERT statements for tables
-pv_ninja_sibenik_2022_1h ... pv_ninja_sibenik_2025_1h.
-Sources (folder Sibenik):
-  'ŠI - ninja'                      4 Renewables.ninja CSV files (2022-2025, 1 h, time in UTC)
-  'ŠI -vlaznost zraka mateo -ŠI'    4 Open-Meteo CSV files, one subfolder per year
-                                    (relative_humidity_2m, times are FIXED UTC+1, no DST)
-Table year = calendar year in Zagreb local time (same as the nko tables), ts = start of the hour.
-Ninja values are copied from the CSV as text, no rounding. Humidity = Open-Meteo value at ts.
-Column irradiation_total_kwh_m2 is not inserted: the database computes it (generated column).
-Usage: python make_pv_ninja_sibenik_sql.py <Sibenik_folder> <output.sql>"""
 import csv, glob, json, os, sys
 import datetime as dt
 from decimal import Decimal
@@ -24,29 +14,29 @@ def num(s):
     return "0" if d == 0 else format(d.normalize(), "f")
 
 
-# --- humidity: {utc instant: value}
+
 humidity = {}
 for y in YEARS:
     f = glob.glob(os.path.join(folder, "ŠI -vlaznost zraka mateo -ŠI", str(y), "*.csv"))
     assert len(f) == 1, f
     lines = open(f[0], encoding="utf-8").read().splitlines()
     assert lines[0].split(",")[3:6] == ["utc_offset_seconds", "timezone", "timezone_abbreviation"], f
-    assert lines[1].split(",")[3] == "3600", f              # fixed UTC+1
+    assert lines[1].split(",")[3] == "3600", f              
     assert lines[3] == "time,relative_humidity_2m (%)", f
     rows = []
     for l in lines[4:]:
-        if not l:                                           # empty line = end of the hourly part
+        if not l:                                           
             break
         t, rh = l.split(",")
         rows.append((dt.datetime.strptime(t, "%Y-%m-%dT%H:%M").replace(tzinfo=UTC1), int(rh)))
     rows = [r for r in rows if r[0].year == y]
     start = dt.datetime(y, 1, 1, tzinfo=UTC1)
-    assert all(t == start + dt.timedelta(hours=i) for i, (t, _) in enumerate(rows)), y   # no gaps
+    assert all(t == start + dt.timedelta(hours=i) for i, (t, _) in enumerate(rows)), y   
     assert all(0 <= v <= 100 for _, v in rows), y
     for t, v in rows:
         humidity[t.astimezone(dt.timezone.utc)] = v
 
-# --- ninja
+
 rows_by_year = {y: [] for y in YEARS}
 seen = set()
 for f in sorted(glob.glob(os.path.join(folder, "ŠI - ninja", "ninja_pv_*_corrected*.csv"))):
@@ -62,8 +52,8 @@ for f in sorted(glob.glob(os.path.join(folder, "ŠI - ninja", "ninja_pv_*_correc
         assert ts not in seen, ts
         seen.add(ts)
         y = ts.astimezone(ZG).year
-        if y in rows_by_year:       # last hour of the 2025 CSV is already 2026 in Zagreb time
-            rh = humidity[ts]       # KeyError = an hour without humidity
+        if y in rows_by_year:       
+            rh = humidity[ts]       
             rows_by_year[y].append(f"('{t}+00',{num(el)},{num(dr)},{num(df)},{num(te)},{rh})")
 
 with open(output, "w", encoding="utf-8", newline="\n") as out:
