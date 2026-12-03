@@ -1,10 +1,3 @@
-"""Annual energy balance of the laboratory DC system (fixed demand profile, no reoptimisation).
-
-Same model and arithmetic as generate_data.py in v0.8; the only change is that the inputs
-come from PostgreSQL (see db.py) instead of two CSV files. All energies are interval energies
-at the DC boundary. The balance runs over the whole year in one pass because the battery state
-of charge carries over from one interval to the next; date filtering happens afterwards.
-"""
 import math
 from datetime import datetime, timedelta
 
@@ -22,9 +15,6 @@ FIELDS = ['timestamp', 'pv_kw', 'load_kw', 'charge_kw', 'discharge_kw', 'soc_pct
 
 
 def simulate(inputs):
-    """inputs: list of dicts ordered by time, keys timestamp (ISO text, fixed UTC+1), pv_generation_kwh,
-    irradiation_total_kwh_m2, temperature_c, relative_humidity_pct, load_kwh, load_kw.
-    Returns (rows in the API schema, annual totals in kWh, final SOC in %)."""
     if len(inputs) != INTERVALS:
         raise ValueError(f'Expected {INTERVALS} intervals of 2025, got {len(inputs)}')
     rows = []
