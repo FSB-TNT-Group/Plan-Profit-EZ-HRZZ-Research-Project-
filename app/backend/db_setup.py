@@ -1,15 +1,3 @@
-"""Database connection and first-time database setup, done in the terminal (no pgAdmin, no manual .env).
-
-app.py calls ensure_connection() before it starts:
-- backend/.env exists and the database is complete: the app starts without questions;
-- otherwise the user is asked for server, port, database name, user name and password;
-  a missing database, missing tables or empty tables can be created and filled from this
-  repository (scripts/database/schema.sql and datasets/*.sql), always after asking first;
-  nothing is ever deleted or overwritten;
-- the settings are saved to backend/.env only when everything works.
-
-To change the settings later delete backend/.env, or run:  .\\.venv\\Scripts\\python.exe app.py --setup
-"""
 import os
 import sys
 from pathlib import Path
@@ -26,7 +14,7 @@ DATA_FILES = {t: REPO_ROOT / 'datasets' / f'{t}.sql' for t in (db.PV_TABLE, db.D
 EXPECTED_ROWS = 35040
 DEFAULT_DB = 'plan_profit_ez'
 
-# (variable, question, default)
+
 FIELDS = [
     ('PGHOST', 'PostgreSQL server', 'localhost'),
     ('PGPORT', 'Port', '5432'),
