@@ -2,9 +2,9 @@
 
 Research code and database scripts for the project **Plan-Profit-EZ**, funded by the Croatian Science Foundation (HRZZ), project number **HRZZ-IP-2025-02-4220**, University of Zagreb, Faculty of Mechanical Engineering and Naval Architecture (FSB).
 
-The project studies a smart energy system in a self-sufficient energy community. The laboratory system modelled so far: PV 1.88 kWp, battery 9.12 kWh usable, programmable DC load 2 kW, meteorological sensors.
+The project studies a smart energy system in a self-sufficient energy community. The laboratory system modelled so far: PV system, battery energy storage, programmable DC load, meteorological sensors.
 
-Status: research prototype, first project year (results R3 database, R4 web application). Data are simulated or taken from public sources; they are **not** laboratory measurements yet.
+Status: research prototype, first project year. Data are simulated or taken from public sources; they are **not** laboratory measurements yet.
 
 ## Repository structure
 
