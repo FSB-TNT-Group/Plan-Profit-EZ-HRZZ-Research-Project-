@@ -1,0 +1,6 @@
+numpy
+pandas
+pvlib>=0.15.2,<0.17
+requests
+
+matplotlib
